@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids English-Amharic Body Parts Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for standard icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for playful fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght=300..700&family=Noto+Sans+Ethiopic:wght=400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', 'Noto Sans Ethiopic', sans-serif;
+            background-color: #f0fdf4; /* Light playful green */
+        }
+        .bouncy {
+            animation: bounce 0.5s infinite alternate;
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+        .card-perspective {
+            perspective: 1000px;
+        }
+        .card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            backface-visibility: hidden;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-gray-800">
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 p-4 shadow-lg text-white">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+                <span class="text-4xl">🦒</span>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-wider drop-shadow">Body Parts Game</h1>
+                    <p class="text-xs sm:text-sm font-medium tracking-wide opacity-90">English & Amharic • የእንግሊዝኛ እና አማርኛ የሰውነት ክፍሎች</p>
+                </div>
+            </div>
+            
+            <!-- Voice Configuration Control -->
+            <div class="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full text-xs sm:text-sm">
+                <i class="fa-solid fa-volume-high text-yellow-200 text-lg animate-pulse"></i>
+                <span class="font-bold">British Voice:</span>
+                <select id="voiceSelect" class="bg-purple-700 text-white rounded px-2 py-0.5 border border-purple-400 outline-none focus:ring-2 focus:ring-yellow-300">
+                    <!-- Loaded dynamically via JS -->
+                    <option>Loading British Accent...</option>
+                </select>
+                <button onclick="testPronunciation()" class="bg-yellow-400 text-purple-900 font-bold px-2 py-0.5 rounded-full hover:bg-yellow-300 transition-transform active:scale-95">Test 🇬🇧</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-grow">
+        
+        <!-- Navigation Tabs Dashboard -->
+        <div id="dashboard-menu" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <button onclick="switchTab('learn')" id="tab-learn" class="tab-btn bg-emerald-400 hover:bg-emerald-500 text-white p-4 rounded-2xl shadow-md transition-all transform hover:-translate-y-1 active:translate-y-0 flex flex-col items-center justify-center gap-2 border-b-4 border-emerald-600">
+                <span class="text-4xl">📖</span>
+                <span class="font-bold text-lg">1. Learn Board</span>
+                <span class="text-xs opacity-90">አሳሽ ሰሌዳ</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn bg-sky-400 hover:bg-sky-500 text-white p-4 rounded-2xl shadow-md transition-all transform hover:-translate-y-1 active:translate-y-0 flex flex-col items-center justify-center gap-2 border-b-4 border-sky-600">
+                <span class="text-4xl">❓</span>
+                <span class="font-bold text-lg">2. Picture Quiz</span>
+                <span class="text-xs opacity-90">ምርጫ ፈተና</span>
+            </button>
+            <button onclick="switchTab('listen')" id="tab-listen" class="tab-btn bg-amber-400 hover:bg-amber-500 text-white p-4 rounded-2xl shadow-md transition-all transform hover:-translate-y-1 active:translate-y-0 flex flex-col items-center justify-center gap-2 border-b-4 border-amber-600">
+                <span class="text-4xl">👂</span>
+                <span class="font-bold text-lg">3. Listen & Touch</span>
+                <span class="text-xs opacity-90">አድምጥና ፈልግ</span>
+            </button>
+            <button onclick="switchTab('memory')" id="tab-memory" class="tab-btn bg-purple-400 hover:bg-purple-500 text-white p-4 rounded-2xl shadow-md transition-all transform hover:-translate-y-1 active:translate-y-0 flex flex-col items-center justify-center gap-2 border-b-4 border-purple-600">
+                <span class="text-4xl">🧩</span>
+                <span class="font-bold text-lg">4. Memory Match</span>
+                <span class="text-xs opacity-90">የማስታወስ ጨዋታ</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: LEARN BOARD (Vocabulary Explorer) -->
+        <div id="view-learn" class="tab-view space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-4 border-emerald-300">
+                <h2 class="text-2xl font-bold text-emerald-700 flex items-center gap-2">
+                    <span>💡</span> Body Parts Exploration Board (አካላቶቻችንን እንወቅ!)
+                </h2>
+                <p class="text-gray-600 mt-1">Tap any card to hear the British English pronunciation, practice its Amharic equivalent, and see its beautiful drawing!</p>
+                
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-6" id="vocabulary-grid">
+                    <!-- Injected dynamically via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MULTIPLE CHOICE PICTURE QUIZ -->
+        <div id="view-quiz" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-4 border-sky-300 max-w-3xl mx-auto">
+                <div class="flex justify-between items-center border-b-2 border-sky-100 pb-4">
+                    <h2 class="text-2xl font-bold text-sky-700 flex items-center gap-2">
+                        <span>🏆</span> Kid's Trivia Quiz
+                    </h2>
+                    <div class="text-right">
+                        <span class="bg-sky-100 text-sky-800 font-bold px-3 py-1 rounded-full text-sm">Score: <span id="quiz-score">0</span> / <span id="quiz-total">10</span></span>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full bg-sky-100 rounded-full h-3.5 mt-4">
+                    <div id="quiz-progress" class="bg-sky-500 h-3.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <!-- Quiz Main Area -->
+                <div class="mt-6 flex flex-col items-center">
+                    <span id="quiz-question-voice-btn" onclick="speakQuizWord()" class="cursor-pointer mb-2 inline-flex items-center gap-1.5 bg-sky-100 hover:bg-sky-200 px-4 py-2 rounded-full text-sky-700 font-bold text-lg shadow-sm transition-all transform hover:scale-105 active:scale-95">
+                        <i class="fa-solid fa-volume-high animate-bounce"></i> Listen Prompt
+                    </span>
+                    <h3 id="quiz-question-title" class="text-xl sm:text-2xl font-bold text-center text-gray-800 my-4">
+                        What is "ራስ" in English?
+                    </h3>
+
+                    <!-- Dynamic Illustration for context if chosen -->
+                    <div id="quiz-visual-hint" class="w-32 h-32 my-2 bg-yellow-50 rounded-full flex items-center justify-center shadow-inner border border-yellow-100 p-2">
+                        <!-- SVG / Icon Placeholder -->
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div id="quiz-options-container" class="grid grid-cols-2 gap-4 w-full mt-6">
+                        <!-- Injected dynamic option buttons -->
+                    </div>
+
+                    <!-- Next Button Panel -->
+                    <div id="quiz-feedback-box" class="mt-6 hidden w-full text-center">
+                        <div id="quiz-feedback-text" class="text-lg font-bold py-2 px-4 rounded-xl inline-block mb-4">
+                            Excellent Job! 🎉
+                        </div>
+                        <button onclick="nextQuizQuestion()" class="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold py-3 px-6 rounded-2xl shadow-lg transition-all text-xl">
+                            Next Question ➜
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: LISTEN & TOUCH (AUDIO QUEST) -->
+        <div id="view-listen" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-4 border-amber-300 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-center border-b-2 border-amber-100 pb-4 gap-2">
+                    <h2 class="text-2xl font-bold text-amber-700 flex items-center gap-2">
+                        <span>👂</span> Listen & Find Quest!
+                    </h2>
+                    <div class="flex gap-2">
+                        <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full text-sm">Streak: 🔥 <span id="listen-streak">0</span></span>
+                        <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full text-sm">Best: 👑 <span id="listen-best">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Game Play Area -->
+                <div class="mt-6 text-center space-y-4">
+                    <p class="text-gray-600 text-lg">Listen to the speaker, then tap the correct matching illustration card below!</p>
+                    
+                    <button onclick="playListenQuestWord()" class="inline-flex items-center gap-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 text-xl">
+                        <i class="fa-solid fa-volume-high text-2xl animate-pulse"></i> Play Sound Again! 🔊
+                    </button>
+
+                    <!-- Target prompt box -->
+                    <div id="listen-quest-instruction" class="text-xl font-bold text-amber-800 h-8">
+                        "Find the Chest!"
+                    </div>
+
+                    <!-- Interactive Options Selection Board -->
+                    <div id="listen-board-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-6">
+                        <!-- Interactive Target Cards -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: MEMORY MATCHING CARD GAME -->
+        <div id="view-memory" class="tab-view hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border-4 border-purple-300 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row justify-between items-center border-b-2 border-purple-100 pb-4 gap-2">
+                    <h2 class="text-2xl font-bold text-purple-700 flex items-center gap-2">
+                        <span>🧩</span> Match Up Memory Board
+                    </h2>
+                    <div class="flex gap-3">
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-full text-sm">Moves: <span id="memory-moves">0</span></span>
+                        <span class="bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-full text-sm">Matches: <span id="memory-matches">0</span> / 6</span>
+                        <button onclick="setupMemoryGame()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1 rounded-full text-sm shadow">Restart 🔄</button>
+                    </div>
+                </div>
+
+                <div class="text-center my-2 text-sm text-gray-500">
+                    Find pairs by matching the **Body Part Picture Card** to its **English/Amharic Word Card**!
+                </div>
+
+                <!-- Memory Grid Area -->
+                <div id="memory-board" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 gap-4 max-w-2xl mx-auto py-4">
+                    <!-- Cards will be dynamically appended here -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Success Confetti and Alert Overlay Modals -->
+    <div id="victory-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center border-8 border-yellow-400 shadow-2xl transform scale-95 transition-all">
+            <span class="text-7xl block animate-bounce my-4">🎉</span>
+            <h3 class="text-3xl font-bold text-purple-600">Great Job, Champ!</h3>
+            <p id="victory-modal-message" class="text-gray-600 mt-2 text-lg">You passed the body parts challenge!</p>
+            <div class="bg-yellow-50 rounded-2xl p-4 my-6 border border-yellow-100">
+                <p class="text-sm font-semibold uppercase tracking-wider text-yellow-800">Final Results</p>
+                <p class="text-4xl font-extrabold text-yellow-600 my-1" id="victory-modal-results">10 / 10</p>
+            </div>
+            <button onclick="closeVictoryModal()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg text-lg transform hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                Play Again! 🌟
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 border-t border-gray-200 py-6 text-center text-sm text-gray-500">
+        <div class="max-w-4xl mx-auto px-4 space-y-2">
+            <p class="font-bold text-gray-600">Designed with ❤️ for kids to learn English and Amharic equivalents.</p>
+            <p>© 2026 Kids Learning Hub. Click the cards to hear standard English audio pronunciations anytime.</p>
+        </div>
+    </footer>
+
+    <!-- Playful Sound/Music Synthesis Module -->
+    <script>
+        // Web Audio Context for zero-loading audio triggers (no external assets needed)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSoundTone(freq, type, duration) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio synthesis error: ", e);
+            }
+        }
+
+        function playCorrectSound() {
+            // Happy cheerful up-tone
+            playSoundTone(523.25, 'sine', 0.15); // C5
+            setTimeout(() => playSoundTone(659.25, 'sine', 0.15), 100); // E5
+            setTimeout(() => playSoundTone(783.99, 'sine', 0.3), 200); // G5
+        }
+
+        function playWrongSound() {
+            // Disappointing buzz down-tone
+            playSoundTone(220, 'triangle', 0.25); // A3
+            setTimeout(() => playSoundTone(174.61, 'triangle', 0.4), 180); // F3
+        }
+
+        function playMatchSound() {
+            // Nice sweet bell synth chime
+            playSoundTone(880.00, 'sine', 0.1); // A5
+            setTimeout(() => playSoundTone(1046.50, 'sine', 0.25), 80); // C6
+        }
+
+        function playWinFanfare() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((note, index) => {
+                setTimeout(() => playSoundTone(note, 'sine', 0.4), index * 120);
+            });
+        }
+    </script>
+
+    <!-- Main Game Implementation Logic -->
+    <script>
+        // Full Body Parts Vocabulary Data with Inline Custom Scalable SVGs
+        const bodyParts = [
+            {
+                id: "head",
+                english: "Head",
+                amharic: "ራስ",
+                phonetic: "Ras",
+                color: "bg-red-100 border-red-400 hover:bg-red-200",
+                textColor: "text-red-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Head & Neck Base -->
+                    <path d="M40,75 L40,88 Q50,92 60,88 L60,75 Z" fill="#FFD0A1" stroke="#E09153" stroke-width="2.5"/>
+                    <circle cx="50" cy="45" r="32" fill="#FFD0A1" stroke="#E09153" stroke-width="3"/>
+                    <path d="M18,45 C20,20 80,20 82,45 C75,30 25,30 18,45 Z" fill="#4A3728"/>
+                    <!-- Facial Features -->
+                    <circle cx="38" cy="45" r="3.5" fill="#333"/>
+                    <circle cx="62" cy="45" r="3.5" fill="#333"/>
+                    <path d="M42,58 Q50,66 58,58" fill="none" stroke="#E54B4B" stroke-width="3" stroke-linecap="round"/>
+                    <ellipse cx="50" cy="51" rx="3.5" ry="2" fill="#E09153" opacity="0.6"/>
+                    <!-- RED HIGHLIGHT CIRCLE FOR HEAD -->
+                    <circle cx="50" cy="48" r="44" fill="none" stroke="#EF4444" stroke-width="3" stroke-dasharray="4 3" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "hair",
+                english: "Hair",
+                amharic: "ፀጉር",
+                phonetic: "Tsegur",
+                color: "bg-yellow-100 border-yellow-400 hover:bg-yellow-200",
+                textColor: "text-yellow-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <circle cx="50" cy="55" r="28" fill="#FFD0A1" stroke="#E09153" stroke-width="2"/>
+                    <!-- Big, lush, easily identifiable hairstyle -->
+                    <path d="M18,50 C12,30 22,8 50,8 C78,8 88,30 82,50 C86,40 82,20 50,20 C18,20 14,40 18,50 Z" fill="#2D3748" stroke="#1A202C" stroke-width="2.5"/>
+                    <path d="M22,38 C28,15 72,15 78,38" fill="none" stroke="#4A5568" stroke-width="3"/>
+                    <!-- Target Highlight Arrow -->
+                    <path d="M50,3 L50,16 M45,11 L50,16 L55,11" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "face",
+                english: "Face",
+                amharic: "ፊት",
+                phonetic: "Fit",
+                color: "bg-orange-100 border-orange-400 hover:bg-orange-200",
+                textColor: "text-orange-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <ellipse cx="50" cy="50" rx="36" ry="42" fill="#FFE0BD" stroke="#C68B59" stroke-width="3"/>
+                    <!-- Eyes with pupils & white shine -->
+                    <ellipse cx="34" cy="42" rx="9" ry="6" fill="#FFF" stroke="#4A5568" stroke-width="2"/>
+                    <circle cx="34" cy="42" r="4" fill="#3182CE"/>
+                    <ellipse cx="66" cy="42" rx="9" ry="6" fill="#FFF" stroke="#4A5568" stroke-width="2"/>
+                    <circle cx="66" cy="42" r="4" fill="#3182CE"/>
+                    <!-- Eyebrows -->
+                    <path d="M24,32 Q34,26 42,33" stroke="#4A3728" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M58,33 Q66,26 76,32" stroke="#4A3728" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <!-- Cute Nose -->
+                    <path d="M50,42 L47,54 Q50,57 53,54 Z" fill="#E6A15C" stroke="#C68B59" stroke-width="1.5"/>
+                    <!-- Big Smile & Rosy cheeks -->
+                    <path d="M30,62 Q50,78 70,62" fill="none" stroke="#E53E3E" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="24" cy="56" r="6" fill="#FEB2B2" opacity="0.8"/>
+                    <circle cx="76" cy="56" r="6" fill="#FEB2B2" opacity="0.8"/>
+                </svg>`
+            },
+            {
+                id: "eye",
+                english: "Eye",
+                amharic: "ዓይን",
+                phonetic: "Ayn",
+                color: "bg-sky-100 border-sky-400 hover:bg-sky-200",
+                textColor: "text-sky-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Clear Eye Shape with Eyelashes and Iris -->
+                    <path d="M8,50 Q50,12 92,50 Q50,88 8,50 Z" fill="#FFF" stroke="#1A365D" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Large colorful Iris -->
+                    <circle cx="50" cy="50" r="22" fill="#3182CE" stroke="#2B6CB0" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="13" fill="#1A202C"/>
+                    <!-- Light Reflections -->
+                    <circle cx="44" cy="44" r="5" fill="#FFF"/>
+                    <circle cx="55" cy="55" r="2.5" fill="#FFF"/>
+                    <!-- Eyelashes -->
+                    <path d="M25,23 L29,31 M50,15 L50,25 M75,23 L71,31" stroke="#1A202C" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: "ear",
+                english: "Ear",
+                amharic: "ጆሮ",
+                phonetic: "Joro",
+                color: "bg-pink-100 border-pink-400 hover:bg-pink-200",
+                textColor: "text-pink-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Head Background Fragment to show Ear Position -->
+                    <path d="M20,10 C20,10 20,90 20,90" stroke="#E2E8F0" stroke-width="8" stroke-linecap="round"/>
+                    <!-- Clear outer ear cartilage & lobe -->
+                    <path d="M22,25 C4,20 4,85 28,92 C48,96 52,72 50,55 C48,35 38,25 22,25 Z" fill="#FDD7E4" stroke="#D53F8C" stroke-width="4.5" stroke-linejoin="round"/>
+                    <!-- Inner Ear Ridges -->
+                    <path d="M24,40 C14,42 14,70 28,75" fill="none" stroke="#D53F8C" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M26,50 C38,55 35,68 28,68" fill="none" stroke="#D53F8C" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Sound waves entering ear -->
+                    <path d="M68,35 Q76,50 68,65 M78,25 Q92,50 78,75" fill="none" stroke="#3182CE" stroke-width="3.5" stroke-linecap="round" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "nose",
+                english: "Nose",
+                amharic: "አፍንጫ",
+                phonetic: "Afnicha",
+                color: "bg-lime-100 border-lime-400 hover:bg-lime-200",
+                textColor: "text-lime-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Semi-Profile Nose View -->
+                    <path d="M42,15 L42,58 Q42,76 65,72 Q78,70 74,58 C70,54 58,56 54,48 L54,15 Z" fill="#FFE0BD" stroke="#4A5568" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Nostril curves -->
+                    <path d="M48,68 C38,68 36,60 44,58" fill="none" stroke="#4A5568" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Smelling aroma loops -->
+                    <path d="M20,62 Q26,56 22,50 Q18,44 26,38" fill="none" stroke="#10B981" stroke-width="2.5" stroke-dasharray="3 3"/>
+                    <path d="M10,50 Q16,44 12,38" fill="none" stroke="#10B981" stroke-width="2" stroke-dasharray="2 2"/>
+                </svg>`
+            },
+            {
+                id: "mouth",
+                english: "Mouth",
+                amharic: "አፍ",
+                phonetic: "Af",
+                color: "bg-red-100 border-red-300 hover:bg-red-200",
+                textColor: "text-red-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Open Smiling Mouth showing white teeth and pink tongue -->
+                    <path d="M10,45 Q50,22 90,45 Q50,92 10,45 Z" fill="#4A1525" stroke="#9B2C2C" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Upper Teeth -->
+                    <path d="M18,46 Q50,56 82,46 L76,52 Q50,62 24,52 Z" fill="#FFF"/>
+                    <!-- Tongue -->
+                    <path d="M30,68 Q50,52 70,68 Q50,92 30,68 Z" fill="#F687B3" stroke="#D53F8C" stroke-width="1.5"/>
+                    <!-- Outline of lips -->
+                    <path d="M10,45 Q50,15 90,45 Q50,92 10,45 Z" fill="none" stroke="#E53E3E" stroke-width="4"/>
+                </svg>`
+            },
+            {
+                id: "tooth",
+                english: "Tooth",
+                amharic: "ጥርስ",
+                phonetic: "Tirs",
+                color: "bg-indigo-100 border-indigo-400 hover:bg-indigo-200",
+                textColor: "text-indigo-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Accurate anatomical molar tooth shape -->
+                    <path d="M22,25 C22,12 40,15 50,24 C60,15 78,12 78,25 C78,42 74,65 66,85 C62,94 54,88 50,80 C46,88 38,94 34,85 C26,65 22,42 22,25 Z" fill="#FFF" stroke="#4C51BF" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Roots outline divider shadow -->
+                    <path d="M50,45 L50,78" stroke="#E2E8F0" stroke-width="2"/>
+                    <!-- Little Sparkle for cleanliness -->
+                    <path d="M72,16 L75,22 L81,25 L75,28 L72,34 L69,28 L63,25 L69,22 Z" fill="#FBBF24"/>
+                    <!-- Happy Face on Molar -->
+                    <circle cx="38" cy="35" r="3" fill="#4C51BF"/>
+                    <circle cx="62" cy="35" r="3" fill="#4C51BF"/>
+                    <path d="M44,44 Q50,48 56,44" fill="none" stroke="#4C51BF" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: "tongue",
+                english: "Tongue",
+                amharic: "ምላስ",
+                phonetic: "Milas",
+                color: "bg-rose-100 border-rose-400 hover:bg-rose-200",
+                textColor: "text-rose-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Open mouth outline with highly prominent red tongue sticking out -->
+                    <path d="M15,35 Q50,15 85,35 C85,65 15,65 15,35 Z" fill="#3D0C1B" stroke="#2D3748" stroke-width="3"/>
+                    <!-- Very large pink tongue extending far out -->
+                    <path d="M25,44 C25,44 22,88 50,88 C78,88 75,44 75,44 C75,44 65,58 50,58 C35,58 25,44 25,44 Z" fill="#FF8DA1" stroke="#E11D48" stroke-width="4.5" stroke-linejoin="round"/>
+                    <!-- Center fold line -->
+                    <path d="M50,58 L50,80" fill="none" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: "lip",
+                english: "Lip",
+                amharic: "ከንፈር",
+                phonetic: "Kenfer",
+                color: "bg-pink-100 border-pink-300 hover:bg-pink-200",
+                textColor: "text-pink-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Detailed Smiling thick lips -->
+                    <!-- Upper Lip -->
+                    <path d="M10,50 C24,30 42,35 50,42 C58,35 76,30 90,50 C76,46 58,48 50,52 C42,48 24,46 10,50 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Lower Lip -->
+                    <path d="M10,50 C24,54 42,52 50,52 C58,52 76,54 90,50 C76,76 24,76 10,50 Z" fill="#E11D48" stroke="#BE123C" stroke-width="3.5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                id: "neck",
+                english: "Neck",
+                amharic: "አንገት",
+                phonetic: "Anget",
+                color: "bg-teal-100 border-teal-400 hover:bg-teal-200",
+                textColor: "text-teal-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Head & Shoulders outline showing the neck connecting them -->
+                    <path d="M20,90 C32,80 34,55 34,44 L66,44 C66,55 68,80 80,90 Z" fill="#FFE0BD" stroke="#319795" stroke-width="3"/>
+                    <circle cx="50" cy="24" r="20" fill="#E09153" opacity="0.15"/>
+                    <path d="M30,24 C30,24 50,-5 70,24" fill="none" stroke="#E2E8F0" stroke-width="3"/>
+                    <!-- Neck Shadows/Lines -->
+                    <path d="M42,50 Q50,55 58,50" stroke="#E09153" stroke-width="2.5" fill="none"/>
+                    <path d="M44,60 Q50,65 56,60" stroke="#E09153" stroke-width="2.5" fill="none"/>
+                    <!-- TARGET CIRCLE + ARROW FOR NECK -->
+                    <circle cx="50" cy="55" r="14" fill="none" stroke="#D97706" stroke-width="3.5" stroke-dasharray="3 2" class="bouncy"/>
+                    <path d="M18,55 L32,55 M28,50 L32,55 L28,60" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: "shoulder",
+                english: "Shoulder",
+                amharic: "ትከሻ",
+                phonetic: "Tikesha",
+                color: "bg-blue-100 border-blue-400 hover:bg-blue-200",
+                textColor: "text-blue-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Torso & Neck layout with clear focus on shoulder joints -->
+                    <path d="M50,15 L50,35" stroke="#4A5568" stroke-width="4"/>
+                    <path d="M12,78 C12,50 25,36 40,36 L60,36 C75,36 88,50 88,78 Z" fill="#FFE0BD" stroke="#1D4ED8" stroke-width="3"/>
+                    <!-- Collarbones -->
+                    <path d="M40,46 Q50,52 60,46" fill="none" stroke="#C68B59" stroke-width="2.5"/>
+                    <!-- Double Arrows pointing at both shoulders -->
+                    <path d="M18,30 L22,44 M12,38 L22,44 L26,36" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="bouncy"/>
+                    <path d="M82,30 L78,44 M88,38 L78,44 L74,36" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "chest",
+                english: "Chest",
+                amharic: "ደረት",
+                phonetic: "Deret",
+                color: "bg-emerald-100 border-emerald-400 hover:bg-emerald-200",
+                textColor: "text-emerald-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Kid's Upper Body Torso -->
+                    <path d="M22,85 C22,50 30,40 50,40 C70,40 78,50 78,85 Z" fill="#FFE0BD" stroke="#047857" stroke-width="3.5"/>
+                    <path d="M44,20 L44,40 L56,40 L56,20" fill="#FFE0BD" stroke="#047857" stroke-width="2.5"/>
+                    <!-- Pectoral outlines -->
+                    <path d="M30,62 C38,65 48,65 50,65 C52,65 62,65 70,62" fill="none" stroke="#C68B59" stroke-width="2.5"/>
+                    <!-- Target circular outline on the center chest -->
+                    <circle cx="50" cy="64" r="16" fill="none" stroke="#10B981" stroke-width="3" stroke-dasharray="4 2" class="bouncy"/>
+                    <path d="M50,44 L50,54 M46,50 L50,54 L54,50" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: "heart",
+                english: "Heart",
+                amharic: "ልብ",
+                phonetic: "Lib",
+                color: "bg-red-100 border-red-500 hover:bg-red-200",
+                textColor: "text-red-600",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Vibrant, highly recognizable beating red heart symbol with pulse lines -->
+                    <path d="M12,40 C12,18 45,12 50,38 C55,12 88,18 88,40 C88,68 50,90 50,90 C50,90 12,68 12,40 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Highlights -->
+                    <path d="M25,28 C20,32 18,44 18,44" fill="none" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" opacity="0.75"/>
+                    <!-- Beating sound waves -->
+                    <path d="M6,22 Q-2,38 6,54 M94,22 Q102,38 94,54" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linecap="round" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "stomach",
+                english: "Stomach",
+                amharic: "ሆድ",
+                phonetic: "Hod",
+                color: "bg-yellow-100 border-orange-300 hover:bg-yellow-200",
+                textColor: "text-orange-800",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Torso emphasizing the tummy area with belly button -->
+                    <path d="M22,10 L78,10 L82,60 C82,82 72,94 50,94 C28,94 18,82 18,60 Z" fill="#FFE0BD" stroke="#EA580C" stroke-width="3"/>
+                    <!-- Belly Button -->
+                    <circle cx="50" cy="62" r="5" fill="#D97706" opacity="0.8"/>
+                    <path d="M46,62 Q50,65 54,62" fill="none" stroke="#9A3412" stroke-width="2"/>
+                    <!-- Circular highlight overlay pointing at stomach region -->
+                    <circle cx="50" cy="58" r="22" fill="none" stroke="#EA580C" stroke-width="3.5" stroke-dasharray="4 3" class="bouncy"/>
+                    <!-- Downward pointer -->
+                    <path d="M50,18 L50,32 M45,27 L50,32 L55,27" fill="none" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                id: "arm",
+                english: "Arm / Hand",
+                amharic: "እጅ",
+                phonetic: "Yej / Eje",
+                color: "bg-teal-100 border-teal-500 hover:bg-teal-200",
+                textColor: "text-teal-800",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Fully detailed arm showing biceps, forearm and fist/hand -->
+                    <path d="M12,32 C20,15 48,22 48,38 C48,42 36,64 54,82 C58,86 52,94 44,88 C26,72 20,54 22,46 C24,38 12,42 12,32 Z" fill="#FFE0BD" stroke="#0D9488" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Muscle line detail -->
+                    <path d="M26,38 C30,42 38,42 42,46" fill="none" stroke="#C68B59" stroke-width="2.5"/>
+                    <path d="M42,75 L48,82 L38,86 Z" fill="#FFE0BD" stroke="#0D9488" stroke-width="2"/>
+                </svg>`
+            },
+            {
+                id: "finger",
+                english: "Finger",
+                amharic: "ጣት",
+                phonetic: "Tate",
+                color: "bg-purple-100 border-purple-400 hover:bg-purple-200",
+                textColor: "text-purple-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Clear fist pointing with a single upright index finger -->
+                    <path d="M40,90 L26,70 C24,65 30,58 35,62 L35,22 C35,14 48,14 48,22 L48,55 L54,55 C54,48 64,48 64,55 L64,62 C64,58 74,58 74,65 L72,90 Z" fill="#FFE0BD" stroke="#7E22CE" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Nail representation on pointing finger -->
+                    <path d="M38,20 Q41.5,14 45,20 L45,26 Q41.5,28 38,26 Z" fill="#FFF" stroke="#7E22CE" stroke-width="1.5"/>
+                    <!-- Dynamic attention stars next to the finger -->
+                    <path d="M18,18 L25,22 M22,12 L22,18" stroke="#A855F7" stroke-width="3" stroke-linecap="round" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "leg",
+                english: "Leg / Foot",
+                amharic: "እግር",
+                phonetic: "Egir",
+                color: "bg-cyan-100 border-cyan-400 hover:bg-cyan-200",
+                textColor: "text-cyan-700",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Entire leg from thigh down to a colorful sneaker/foot -->
+                    <path d="M32,8 L32,54 L18,74 C14,80 14,92 48,92 C72,92 78,85 70,72 L52,54 L52,8 Z" fill="#FFE0BD" stroke="#0891B2" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Colorful Sneaker/Shoe details -->
+                    <path d="M16,78 C16,78 28,76 34,82 C42,88 56,88 64,88 C68,88 68,92 48,92 C22,92 16,84 16,78 Z" fill="#F43F5E"/>
+                    <path d="M48,92 L64,84" stroke="#FFF" stroke-width="2.5"/>
+                </svg>`
+            },
+            {
+                id: "knee",
+                english: "Knee",
+                amharic: "ጉልበት",
+                phonetic: "Gulbet",
+                color: "bg-indigo-100 border-purple-400 hover:bg-indigo-200",
+                textColor: "text-purple-800",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Bent leg profile with a vibrant cross band-aid directly over the knee joint -->
+                    <path d="M35,8 L55,30 Q65,42 42,65 L20,88 L34,92 L54,72 Q82,46 70,22 L52,8 Z" fill="#FFE0BD" stroke="#4338CA" stroke-width="3.5" stroke-linejoin="round"/>
+                    <!-- Knee Band-Aid (Cross shape, yellow-orange color) -->
+                    <g transform="translate(56, 40) rotate(15)">
+                        <rect x="-14" y="-5" width="28" height="10" rx="2.5" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/>
+                        <rect x="-5" y="-14" width="10" height="28" rx="2.5" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/>
+                    </g>
+                    <!-- Highlight concentric ring representing the joint -->
+                    <circle cx="56" cy="42" r="16" fill="none" stroke="#EF4444" stroke-width="3" stroke-dasharray="3 3" class="bouncy"/>
+                </svg>`
+            },
+            {
+                id: "skin",
+                english: "Skin",
+                amharic: "ቆዳ",
+                phonetic: "Koda",
+                color: "bg-amber-100 border-amber-500 hover:bg-amber-200",
+                textColor: "text-amber-800",
+                svg: `<svg viewBox="0 0 100 100" class="w-full h-full">
+                    <!-- Hand skin being viewed through a circular zoom lens magnifying glass -->
+                    <rect x="12" y="12" width="76" height="76" rx="16" fill="#FDBA74" stroke="#C2410C" stroke-width="3"/>
+                    <path d="M22,34 C44,28 55,42 78,32 M24,62 C38,68 54,52 76,58" stroke="#EA580C" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Magnifying Glass -->
+                    <circle cx="50" cy="45" r="22" fill="#E0F2FE" fill-opacity="0.35" stroke="#1E293B" stroke-width="4.5"/>
+                    <!-- Grid of skin textures inside lens -->
+                    <path d="M34,45 L66,45 M50,29 L50,61" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+                    <line x1="64" y1="58" x2="84" y2="78" stroke="#1E293B" stroke-width="5.5" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
+
+        // Speech Engine Initialization
+        let synth = window.speechSynthesis;
+        let britishVoice = null;
+
+        function loadVoices() {
+            if (!synth) return;
+            let voices = synth.getVoices();
+            const voiceSelect = document.getElementById('voiceSelect');
+            voiceSelect.innerHTML = '';
+
+            // Search specifically for British (UK) voices
+            let ukVoices = voices.filter(voice => voice.lang.includes('en-GB') || voice.name.toLowerCase().includes('british') || voice.name.toLowerCase().includes('uk'));
+            
+            // Fallback to any English voice
+            if (ukVoices.length === 0) {
+                ukVoices = voices.filter(voice => voice.lang.includes('en'));
+            }
+
+            if (ukVoices.length === 0) {
+                ukVoices = voices; // total fallback
+            }
+
+            ukVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.textContent = `${voice.name} (${voice.lang})`;
+                option.value = index;
+                if (voice.name.includes('Google') || voice.name.includes('Natural')) {
+                    option.selected = true; // Prefer natural high quality if available
+                }
+                voiceSelect.appendChild(option);
+            });
+
+            // Set primary choice
+            britishVoice = ukVoices[voiceSelect.selectedIndex || 0];
+
+            voiceSelect.onchange = () => {
+                britishVoice = ukVoices[voiceSelect.value];
+            };
+        }
+
+        // Support chrome/safari loading voices asynchronously
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        window.onload = loadVoices;
+
+        // Pronounce engine
+        function pronounce(text) {
+            if (!synth) {
+                alert("Text-to-speech is not supported on this device/browser.");
+                return;
+            }
+            synth.cancel(); // Stop any currently speaking voice
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (britishVoice) {
+                utterance.voice = britishVoice;
+            }
+            utterance.rate = 0.85; // slightly slower for children to hear clearly
+            utterance.pitch = 1.15; // slightly higher and child friendly pitch
+            synth.speak(utterance);
+        }
+
+        function testPronunciation() {
+            pronounce("Fantastic British Voice Loaded!");
+        }
+
+        // --- DASHBOARD NAVIGATION ---
+        function switchTab(tabId) {
+            // Update Tab Highlights
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-purple-300', 'scale-105');
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('ring-4', 'ring-purple-300', 'scale-105');
+            }
+
+            // Hide All Views
+            document.querySelectorAll('.tab-view').forEach(view => {
+                view.classList.add('hidden');
+            });
+            // Show Requested View
+            const activeView = document.getElementById(`view-${tabId}`);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+            }
+
+            // Setup Specific Game States when entering tabs
+            if (tabId === 'quiz') {
+                resetQuiz();
+            } else if (tabId === 'listen') {
+                resetListenQuest();
+            } else if (tabId === 'memory') {
+                setupMemoryGame();
+            }
+        }
+
+
+        // --- TAB 1: LEARN BOARD BUILDER ---
+        function renderLearnBoard() {
+            const grid = document.getElementById('vocabulary-grid');
+            grid.innerHTML = '';
+
+            bodyParts.forEach(part => {
+                const card = document.createElement('div');
+                card.className = `${part.color} rounded-3xl p-4 border-b-8 shadow-md hover:shadow-xl transition-all transform hover:-translate-y-1.5 cursor-pointer flex flex-col items-center justify-between aspect-square text-center`;
+                card.onclick = () => {
+                    pronounce(part.english);
+                    // Add micro-bounce animation when clicked
+                    card.classList.add('scale-95');
+                    setTimeout(() => card.classList.remove('scale-95'), 150);
+                };
+
+                card.innerHTML = `
+                    <div class="w-24 h-24 flex items-center justify-center p-1 bg-white/60 rounded-full shadow-inner">
+                        ${part.svg}
+                    </div>
+                    <div class="mt-2">
+                        <h4 class="text-xl font-bold ${part.textColor}">${part.english}</h4>
+                        <div class="flex items-baseline justify-center gap-1 mt-0.5">
+                            <span class="text-lg font-bold text-gray-700">${part.amharic}</span>
+                            <span class="text-xs text-gray-500 font-semibold">(${part.phonetic})</span>
+                        </div>
+                    </div>
+                    <button class="mt-2 bg-white/80 hover:bg-white text-xs px-2 py-1 rounded-full shadow-sm font-bold text-gray-700 flex items-center gap-1">
+                        <i class="fa-solid fa-volume-high text-xs text-purple-600"></i> Tap to Listen
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+
+        // --- TAB 2: MULTIPLE CHOICE TRIVIA QUIZ ---
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        const totalQuizQuestions = 10;
+        let quizQuestions = [];
+
+        function generateQuizQuestions() {
+            // Shuffle body parts and pick 10
+            const shuffled = [...bodyParts].sort(() => 0.5 - Math.random());
+            quizQuestions = shuffled.slice(0, totalQuizQuestions).map((item, idx) => {
+                // Decide question type (0: English to Amharic, 1: Amharic to English, 2: Audio to Picture)
+                const type = Math.floor(Math.random() * 3);
+                
+                // Get 3 incorrect choices
+                const wrongChoices = bodyParts
+                    .filter(b => b.id !== item.id)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3);
+
+                return {
+                    correct: item,
+                    type: type,
+                    options: [...wrongChoices, item].sort(() => 0.5 - Math.random())
+                };
+            });
+        }
+
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = '0';
+            generateQuizQuestions();
+            showQuizQuestion();
+        }
+
+        function speakQuizWord() {
+            const current = quizQuestions[currentQuizIndex];
+            pronounce(current.correct.english);
+        }
+
+        function showQuizQuestion() {
+            if (currentQuizIndex >= totalQuizQuestions) {
+                // Complete game! Show victory modal
+                playWinFanfare();
+                document.getElementById('victory-modal-message').textContent = "Incredible quiz achievement! You are a body parts champion!";
+                document.getElementById('victory-modal-results').textContent = `${quizScore} / ${totalQuizQuestions}`;
+                document.getElementById('victory-modal').classList.remove('hidden');
+                return;
+            }
+
+            // Update progress
+            const progressPercent = ((currentQuizIndex + 1) / totalQuizQuestions) * 100;
+            document.getElementById('quiz-progress').style.width = `${progressPercent}%`;
+            document.getElementById('quiz-total').textContent = totalQuizQuestions;
+            document.getElementById('quiz-score').textContent = quizScore;
+
+            const q = quizQuestions[currentQuizIndex];
+            const titleEl = document.getElementById('quiz-question-title');
+            const visualHint = document.getElementById('quiz-visual-hint');
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            
+            // Reset feedback
+            feedbackBox.classList.add('hidden');
+            optionsContainer.classList.remove('pointer-events-none');
+
+            // Set up visuals
+            visualHint.innerHTML = q.correct.svg;
+
+            if (q.type === 0) {
+                // "What is [Amharic] in English?"
+                titleEl.innerHTML = `What does <span class="text-purple-600 font-extrabold underline">${q.correct.amharic}</span> (${q.correct.phonetic}) mean?`;
+                renderOptions(q.options, 'english', q.correct.id);
+            } else if (q.type === 1) {
+                // "What is [English] in Amharic?"
+                titleEl.innerHTML = `How do you say <span class="text-pink-600 font-extrabold underline">${q.correct.english}</span> in Amharic?`;
+                renderOptions(q.options, 'amharic_full', q.correct.id);
+            } else {
+                // "Tap the correct picture for Audio!"
+                titleEl.innerHTML = `Listen carefully! Tap the matching picture for the sound played!`;
+                renderOptions(q.options, 'visual', q.correct.id);
+                // Autoplay sound
+                setTimeout(() => speakQuizWord(), 500);
+            }
+        }
+
+        function renderOptions(options, renderType, correctId) {
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white border-4 border-gray-200 hover:border-sky-300 rounded-2xl p-4 shadow-sm transition-all transform hover:-translate-y-1 active:scale-95 flex flex-col items-center justify-center gap-2 font-bold text-lg min-h-[100px]";
+                
+                btn.onclick = () => selectQuizOption(btn, opt.id === correctId);
+
+                if (renderType === 'english') {
+                    btn.innerHTML = `<span class="text-xl text-gray-800">${opt.english}</span>`;
+                } else if (renderType === 'amharic_full') {
+                    btn.innerHTML = `<span class="text-2xl text-purple-700">${opt.amharic}</span><span class="text-xs text-gray-500 font-semibold">(${opt.phonetic})</span>`;
+                } else {
+                    // visual
+                    btn.innerHTML = `
+                        <div class="w-16 h-16 pointer-events-none">${opt.svg}</div>
+                        <span class="text-xs text-gray-600 mt-1">${opt.english} (${opt.amharic})</span>
+                    `;
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function selectQuizOption(selectedBtn, isCorrect) {
+            const container = document.getElementById('quiz-options-container');
+            container.classList.add('pointer-events-none'); // block other clicks
+
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+
+            if (isCorrect) {
+                playCorrectSound();
+                selectedBtn.classList.remove('border-gray-200');
+                selectedBtn.classList.add('border-green-500', 'bg-green-50');
+                
+                feedbackText.className = "text-xl font-bold py-2 px-6 rounded-2xl bg-green-100 text-green-800 border-2 border-green-300 inline-block mb-4 bouncy";
+                feedbackText.innerHTML = "🎉 Splendid! Correct Answer!";
+                quizScore++;
+                document.getElementById('quiz-score').textContent = quizScore;
+            } else {
+                playWrongSound();
+                selectedBtn.classList.remove('border-gray-200');
+                selectedBtn.classList.add('border-red-500', 'bg-red-50');
+
+                feedbackText.className = "text-xl font-bold py-2 px-6 rounded-2xl bg-red-100 text-red-800 border-2 border-red-300 inline-block mb-4";
+                feedbackText.innerHTML = "Oops! Try again next time! 🌟";
+            }
+
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            showQuizQuestion();
+        }
+
+
+        // --- TAB 3: LISTEN & TOUCH (AUDIO QUEST GAME) ---
+        let currentListenQuest = null;
+        let listenStreak = 0;
+        let listenBest = 0;
+
+        function resetListenQuest() {
+            generateNewListenQuest();
+        }
+
+        function generateNewListenQuest() {
+            // Pick 1 random target
+            const target = bodyParts[Math.floor(Math.random() * bodyParts.length)];
+            currentListenQuest = target;
+
+            // Pick 7 other randoms for the board (making 8 total cards)
+            const remaining = bodyParts.filter(b => b.id !== target.id);
+            const shuffledRemaining = remaining.sort(() => 0.5 - Math.random()).slice(0, 7);
+            const boardOptions = [...shuffledRemaining, target].sort(() => 0.5 - Math.random());
+
+            document.getElementById('listen-quest-instruction').innerHTML = `Can you find the <span class="text-yellow-600 underline text-2xl">${target.english}</span>?`;
+            
+            // Build Grid
+            const grid = document.getElementById('listen-board-grid');
+            grid.innerHTML = '';
+
+            boardOptions.forEach(opt => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-4 border-4 border-gray-200 hover:border-amber-400 cursor-pointer shadow-md transform hover:-translate-y-1 transition-all flex flex-col items-center justify-center aspect-square";
+                card.onclick = () => handleListenCardTap(card, opt.id === target.id);
+                
+                card.innerHTML = `
+                    <div class="w-20 h-20">${opt.svg}</div>
+                    <span class="text-xs font-semibold text-gray-500 mt-2">Tap to Select</span>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Autoplay sound
+            setTimeout(() => playListenQuestWord(), 600);
+        }
+
+        function playListenQuestWord() {
+            if (currentListenQuest) {
+                pronounce(`Touch the ${currentListenQuest.english}`);
+            }
+        }
+
+        function handleListenCardTap(cardEl, isCorrect) {
+            const grid = document.getElementById('listen-board-grid');
+            grid.classList.add('pointer-events-none'); // block double clicks
+
+            if (isCorrect) {
+                playCorrectSound();
+                cardEl.classList.remove('border-gray-200');
+                cardEl.classList.add('border-green-500', 'bg-green-50');
+                listenStreak++;
+                if (listenStreak > listenBest) {
+                    listenBest = listenStreak;
+                }
+                document.getElementById('listen-streak').textContent = listenStreak;
+                document.getElementById('listen-best').textContent = listenBest;
+
+                document.getElementById('listen-quest-instruction').innerHTML = `🎉 Correct! It's the <span class="text-green-600">${currentListenQuest.english}</span> / ${currentListenQuest.amharic}!`;
+
+                // Success celebration, load next after 1.5 seconds
+                setTimeout(() => {
+                    grid.classList.remove('pointer-events-none');
+                    generateNewListenQuest();
+                }, 1600);
+            } else {
+                playWrongSound();
+                cardEl.classList.remove('border-gray-200');
+                cardEl.classList.add('border-red-500', 'bg-red-50');
+                listenStreak = 0; // Reset streak
+                document.getElementById('listen-streak').textContent = listenStreak;
+
+                document.getElementById('listen-quest-instruction').innerHTML = `❌ No, that's not it. Listen again!`;
+                
+                setTimeout(() => {
+                    grid.classList.remove('pointer-events-none');
+                    cardEl.classList.remove('border-red-500', 'bg-red-50');
+                    cardEl.classList.add('border-gray-200');
+                    playListenQuestWord();
+                }, 1500);
+            }
+        }
+
+
+        // --- TAB 4: MEMORY MATCHING BOARD GAME ---
+        let firstCard = null;
+        let secondCard = null;
+        let canFlip = true;
+        let memoryMoves = 0;
+        let memoryMatches = 0;
+
+        function setupMemoryGame() {
+            memoryMoves = 0;
+            memoryMatches = 0;
+            firstCard = null;
+            secondCard = null;
+            canFlip = true;
+
+            document.getElementById('memory-moves').textContent = '0';
+            document.getElementById('memory-matches').textContent = '0';
+
+            // Pick 6 random body parts for matching pairs
+            const selectedParts = [...bodyParts].sort(() => 0.5 - Math.random()).slice(0, 6);
+            
+            // Create pairs: 1 is the illustration card, 1 is the text card (English + Amharic)
+            let deck = [];
+            selectedParts.forEach(part => {
+                deck.push({
+                    id: part.id,
+                    type: 'illustration',
+                    content: part.svg,
+                    partData: part
+                });
+                deck.push({
+                    id: part.id,
+                    type: 'text',
+                    content: `<div class="text-center font-bold text-purple-800"><p class="text-xl">${part.english}</p><p class="text-2xl mt-1">${part.amharic}</p></div>`,
+                    partData: part
+                });
+            });
+
+            // Shuffle deck
+            deck.sort(() => 0.5 - Math.random());
+
+            // Build board
+            const board = document.getElementById('memory-board');
+            board.innerHTML = '';
+
+            deck.forEach((cardData, idx) => {
+                const cardOuter = document.createElement('div');
+                cardOuter.className = "card-perspective aspect-square w-full cursor-pointer";
+                
+                const cardInner = document.createElement('div');
+                cardInner.className = "card-inner w-full h-full relative card-perspective rounded-2xl shadow-md border-2 border-purple-200 bg-white";
+                cardInner.dataset.cardId = cardData.id;
+                cardInner.dataset.index = idx;
+
+                // Front of the card (Hidden)
+                const front = document.createElement('div');
+                front.className = "card-front absolute inset-0 bg-gradient-to-br from-purple-400 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-3xl font-extrabold";
+                front.innerHTML = "?";
+
+                // Back of the card (Revealed Content)
+                const back = document.createElement('div');
+                back.className = "card-back absolute inset-0 bg-white rounded-2xl flex flex-col items-center justify-center p-2";
+                back.innerHTML = cardData.content;
+
+                cardInner.appendChild(front);
+                cardInner.appendChild(back);
+                cardOuter.appendChild(cardInner);
+                
+                cardOuter.onclick = () => flipMemoryCard(cardInner, cardData.partData);
+                board.appendChild(cardOuter);
+            });
+        }
+
+        function flipMemoryCard(cardInner, partData) {
+            if (!canFlip || cardInner.classList.contains('card-flipped') || cardInner === firstCard) {
+                return;
+            }
+
+            // Play flip chime
+            playSoundTone(440, 'sine', 0.08);
+
+            // Turn card
+            cardInner.classList.add('card-flipped');
+
+            if (!firstCard) {
+                firstCard = cardInner;
+                pronounce(partData.english);
+            } else {
+                secondCard = cardInner;
+                canFlip = false;
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+
+                // Check Match
+                if (firstCard.dataset.cardId === secondCard.dataset.cardId) {
+                    // Match found!
+                    setTimeout(() => {
+                        playMatchSound();
+                        firstCard.classList.add('ring-4', 'ring-green-400');
+                        secondCard.classList.add('ring-4', 'ring-green-400');
+                        
+                        memoryMatches++;
+                        document.getElementById('memory-matches').textContent = memoryMatches;
+
+                        firstCard = null;
+                        secondCard = null;
+                        canFlip = true;
+
+                        // Check Win
+                        if (memoryMatches === 6) {
+                            setTimeout(() => {
+                                playWinFanfare();
+                                document.getElementById('victory-modal-message').textContent = "Excellent memory skills! You found all matches!";
+                                document.getElementById('victory-modal-results').textContent = `Moves: ${memoryMoves}`;
+                                document.getElementById('victory-modal').classList.remove('hidden');
+                            }, 500);
+                        }
+                    }, 500);
+                } else {
+                    // No match, turn back
+                    setTimeout(() => {
+                        playWrongSound();
+                        firstCard.classList.remove('card-flipped');
+                        secondCard.classList.remove('card-flipped');
+                        firstCard = null;
+                        secondCard = null;
+                        canFlip = true;
+                    }, 1400);
+                }
+            }
+        }
+
+
+        // --- MODAL UTILITY ---
+        function closeVictoryModal() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            // Restart current view logic
+            const currentTab = document.querySelector('.tab-view:not(.hidden)').id;
+            if (currentTab === 'view-quiz') {
+                resetQuiz();
+            } else if (currentTab === 'view-listen') {
+                resetListenQuest();
+            } else if (currentTab === 'view-memory') {
+                setupMemoryGame();
+            }
+        }
+
+
+        // INITIAL LOAD SYSTEM
+        document.addEventListener('DOMContentLoaded', () => {
+            renderLearnBoard();
+            switchTab('learn');
+        });
+    </script>
+</body>
+</html>
